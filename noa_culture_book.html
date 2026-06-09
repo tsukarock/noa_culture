@@ -1,13 +1,1002 @@
 <!DOCTYPE html>
-<html lang='ja'>
+<html lang="ja">
 <head>
-<meta charset='UTF-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1.0'>
-<title>THE ⁈ BOOK — NOA PLAYOUT CODE —</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE ⁈ BOOK ― NOA PLAYOUT CODE ―</title>
+<style>
+ @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+ :root {
+ --ink: #0a0a0a;
+ --ink-2: #3a3a3a;
+ --ink-3: #6b6b6b;
+ --ink-4: #a0a0a0;
+ --blue: #005FF9;
+ --blue-dim: #e8f0ff;
+ --line: #e8e8e8;
+ --page-bg: #f0f0f0;
+ --white: #ffffff;
+ --green: #1a7f3c;
+ --green-bg: #f0faf4;
+ }
+
+ * { margin:0; padding:0; box-sizing:border-box; }
+
+ html { -webkit-font-smoothing: antialiased; }
+
+ body {
+ background: var(--page-bg);
+ font-family: 'Noto Sans JP', -apple-system, 'Helvetica Neue', sans-serif;
+ font-weight: 400;
+ color: var(--ink);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 20px;
+ padding: 32px 16px;
+ }
+
+ /* ── A5 PAGE ── */
+ .cover, .section, .back-cover {
+ width: min(560px, 100%);
+ min-height: calc(min(560px, 100vw - 40px) * 1.4189);
+ background: var(--white);
+ display: flex;
+ flex-direction: column;
+ position: relative;
+ overflow: hidden;
+ }
+
+ /* ─ COVER ─ */
+ .cover {
+ background: var(--white);
+ justify-content: flex-end;
+ padding: 0 0 48px 0;
+ }
+
+ .cover-top-bar {
+ position: absolute;
+ top: 48px;
+ left: 52px;
+ right: 52px;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ }
+
+ .cover-label {
+ font-size: 11px;
+ font-weight: 500;
+ letter-spacing: 0.18em;
+ color: var(--ink-3);
+ text-transform: uppercase;
+ }
+
+ .cover-year {
+ font-size: 11px;
+ font-weight: 400;
+ color: var(--ink-4);
+ letter-spacing: 0.1em;
+ }
+
+ .cover-hero {
+ padding: 0 52px;
+ margin-bottom: 0;
+ }
+
+ .cover-title {
+ font-size: clamp(72px, 18vw, 108px);
+ font-weight: 900;
+ letter-spacing: -0.04em;
+ line-height: 0.9;
+ color: var(--ink);
+ margin-bottom: 4px;
+ }
+
+ .cover-title-accent {
+ color: var(--blue);
+ }
+
+ .cover-subtitle {
+ font-size: 11px;
+ font-weight: 400;
+ letter-spacing: 0.22em;
+ color: var(--ink-4);
+ margin-top: 20px;
+ margin-bottom: 24px;
+ text-transform: uppercase;
+ }
+
+ .cover-tagline {
+ font-size: 14px;
+ font-weight: 400;
+ line-height: 2;
+ color: var(--ink-3);
+ border-top: 1px solid var(--line);
+ padding-top: 28px;
+ }
+
+ .cover-tagline strong {
+ color: var(--ink);
+ font-weight: 700;
+ display: block;
+ margin-top: 4px;
+ }
+
+ /* ─ SECTIONS ─ */
+ .section {
+ padding: 44px 44px;
+ justify-content: flex-start;
+ }
+
+ .section-num {
+ font-size: 10px;
+ font-weight: 500;
+ letter-spacing: 0.22em;
+ color: var(--blue);
+ margin-bottom: 14px;
+ text-transform: uppercase;
+ }
+
+ .section-title {
+ font-size: clamp(22px, 4.5vw, 32px);
+ font-weight: 700;
+ line-height: 1.3;
+ color: var(--ink);
+ margin-bottom: 6px;
+ letter-spacing: -0.02em;
+ }
+
+ .section-en {
+ font-size: 10px;
+ font-weight: 500;
+ letter-spacing: 0.2em;
+ color: var(--ink-4);
+ margin-bottom: 28px;
+ text-transform: uppercase;
+ }
+
+ /* ─ BODY TEXT ─ */
+ .body-text {
+ font-size: 14px;
+ font-weight: 400;
+ line-height: 1.8;
+ color: var(--ink-2);
+ margin-bottom: 10px;
+ }
+
+ .body-text strong {
+ color: var(--ink);
+ font-weight: 700;
+ }
+
+ /* ─ ANALOGY / CALLOUT ─ */
+ .analogy {
+ margin: 20px 0;
+ padding: 18px 22px;
+ background: var(--blue-dim);
+ border-radius: 4px;
+ }
+
+ .analogy p {
+ font-size: 14px;
+ font-weight: 400;
+ line-height: 1.8;
+ color: #1a3a7a;
+ }
+
+ /* ─ BIG QUOTE ─ */
+ .big-quote {
+ font-size: clamp(17px, 3.2vw, 22px);
+ font-weight: 700;
+ line-height: 1.65;
+ color: var(--ink);
+ letter-spacing: -0.02em;
+ margin: 24px 0;
+ padding-left: 20px;
+ border-left: 3px solid var(--blue);
+ }
+
+ /* ─ VALUE BADGE ─ */
+ .value-badge {
+ display: inline-block;
+ font-size: 9px;
+ font-weight: 700;
+ letter-spacing: 0.18em;
+ color: var(--blue);
+ border: 1px solid var(--blue);
+ padding: 5px 14px;
+ margin-bottom: 20px;
+ text-transform: uppercase;
+ border-radius: 2px;
+ }
+
+ /* ─ CHECK LIST ─ */
+ .check-list {
+ list-style: none;
+ margin: 16px 0;
+ }
+
+ .check-list li {
+ font-size: 14px;
+ font-weight: 400;
+ color: var(--ink-2);
+ padding: 13px 0 13px 28px;
+ border-bottom: 1px solid var(--line);
+ position: relative;
+ line-height: 1.7;
+ }
+
+ .check-list li:first-child { border-top: 1px solid var(--line); }
+
+ .check-list li::before {
+ content: '›';
+ position: absolute;
+ left: 0;
+ color: var(--blue);
+ font-weight: 700;
+ top: 12px;
+ font-size: 16px;
+ }
+
+ .check-list li.bad {
+ color: var(--ink-4);
+ }
+
+ .check-list li.bad::before {
+ content: '›';
+ color: var(--line);
+ }
+
+ /* ─ COMPARE CARDS ─ */
+ .compare {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ margin: 28px 0;
+ }
+
+ .compare-card {
+ border-radius: 4px;
+ overflow: hidden;
+ }
+
+ .compare-card-label {
+ padding: 11px 16px;
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.12em;
+ text-transform: uppercase;
+ }
+
+ .compare-card.bad .compare-card-label {
+ background: #f0f0f0;
+ color: var(--ink-4);
+ }
+
+ .compare-card.good .compare-card-label {
+ background: #d4edde;
+ color: var(--green);
+ }
+
+ .compare-card-body {
+ padding: 16px 16px 20px;
+ font-size: 13px;
+ font-weight: 400;
+ line-height: 2;
+ }
+
+ .compare-card.bad .compare-card-body {
+ background: #f8f8f8;
+ color: var(--ink-4);
+ }
+
+ .compare-card.good .compare-card-body {
+ background: var(--green-bg);
+ color: var(--ink);
+ }
+
+ /* ─ PRINCIPLE BLOCK ─ */
+ .principle { margin: 28px 0; }
+
+ .principle-item {
+ display: flex;
+ gap: 20px;
+ padding: 16px 0;
+ border-bottom: 1px solid var(--line);
+ align-items: flex-start;
+ }
+
+ .principle-item:first-child { border-top: 1px solid var(--line); }
+
+ .principle-num {
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.1em;
+ color: var(--blue);
+ min-width: 28px;
+ padding-top: 4px;
+ }
+
+ .principle-text {
+ font-size: 14px;
+ font-weight: 400;
+ color: var(--ink-2);
+ line-height: 1.9;
+ }
+ /* ─ BACK COVER ─ */
+ .back-cover {
+ background: var(--white);
+ justify-content: center;
+ align-items: flex-start;
+ padding: 64px 52px;
+ }
+
+ .back-cover-main {
+ font-size: clamp(24px, 5vw, 38px);
+ font-weight: 700;
+ color: var(--ink);
+ letter-spacing: -0.02em;
+ line-height: 1.3;
+ margin-bottom: 20px;
+ }
+
+ .back-cover-sub {
+ font-size: 10px;
+ font-weight: 500;
+ letter-spacing: 0.22em;
+ color: var(--ink-4);
+ text-transform: uppercase;
+ }
+
+ /* ─ PAGE GUIDE ─ */
+ .page-guide {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 1px;
+ margin-top: 24px;
+ background: var(--line);
+ border: 1px solid var(--line);
+ }
+
+ .guide-item {
+ background: var(--white);
+ padding: 20px 18px;
+ }
+
+ .guide-title {
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.14em;
+ color: var(--blue);
+ margin-bottom: 8px;
+ text-transform: uppercase;
+ }
+
+ .guide-desc {
+ font-size: 12px;
+ font-weight: 400;
+ color: var(--ink-3);
+ line-height: 1.8;
+ }
+
+ /* ─ MISSION / VISION HERO PHRASE ─ */
+ .mv-label {
+ font-size: 10px;
+ font-weight: 700;
+ letter-spacing: 0.2em;
+ color: var(--blue);
+ text-transform: uppercase;
+ margin-bottom: 16px;
+ }
+
+ .mv-phrase {
+ font-size: clamp(26px, 6vw, 36px);
+ font-weight: 900;
+ letter-spacing: -0.03em;
+ line-height: 1.25;
+ color: var(--ink);
+ margin-bottom: 24px;
+ padding-bottom: 24px;
+ border-bottom: 1px solid var(--line);
+ }
+
+ .mv-phrase span {
+ color: var(--blue);
+ }
+
+ .section.mv {
+ padding-top: 52px;
+ }
+
+ .section.mv .section-num {
+ margin-bottom: 20px;
+ }
+ body { padding: 20px 12px; gap: 16px; }
+ .section { padding: 44px 28px; }
+ .cover { padding-bottom: 44px; }
+ .cover-hero, .cover-top-bar, .cover-tagline-wrap { padding-left: 28px; padding-right: 28px; }
+ .compare { grid-template-columns: 1fr; }
+ .page-guide { grid-template-columns: 1fr; }
+ }
+
+ @media print {
+  @page {
+    size: A5 portrait;
+    margin: 0;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+  html, body {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 0 !important;
+    display: block !important;
+    width: 148mm !important;
+  }
+  .cover, .section, .back-cover {
+    width: 148mm !important;
+    min-height: 0 !important;
+    height: 210mm !important;
+    max-height: 210mm !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+  }
+  .back-cover {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+  .cover {
+    padding: 0 0 32px 0 !important;
+    justify-content: flex-end !important;
+  }
+  .cover-hero { padding: 0 32px !important; }
+  .cover-title { font-size: 64px !important; line-height: 0.88 !important; }
+  .cover-subtitle { margin-top: 14px !important; margin-bottom: 20px !important; }
+  .cover-tagline { padding-top: 18px !important; font-size: 12px !important; line-height: 1.7 !important; }
+  .section { padding: 28px 32px !important; }
+  .back-cover {
+    padding: 40px 32px !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+  }
+  .back-cover-main { font-size: 26px !important; }
+  .section-num { margin-bottom: 8px !important; font-size: 9px !important; }
+  .section-title { font-size: 18px !important; margin-bottom: 4px !important; }
+  .section-en { margin-bottom: 16px !important; font-size: 9px !important; }
+  .mv-label { margin-bottom: 8px !important; font-size: 9px !important; }
+  .mv-phrase { font-size: 24px !important; margin-bottom: 14px !important; padding-bottom: 14px !important; line-height: 1.2 !important; }
+  .body-text { font-size: 11px !important; line-height: 1.7 !important; margin-bottom: 6px !important; }
+  .analogy { margin: 10px 0 !important; padding: 10px 14px !important; }
+  .analogy p { font-size: 11px !important; line-height: 1.7 !important; }
+  .big-quote { font-size: 13px !important; margin: 12px 0 !important; padding-left: 14px !important; line-height: 1.55 !important; }
+  .value-badge { margin-bottom: 10px !important; padding: 3px 10px !important; font-size: 8px !important; }
+  .check-list { margin: 10px 0 !important; }
+  .check-list li { font-size: 11px !important; padding: 8px 0 8px 20px !important; line-height: 1.5 !important; }
+  .check-list li::before { top: 9px !important; font-size: 14px !important; }
+  .compare { margin: 10px 0 !important; gap: 8px !important; }
+  .compare-card-label { padding: 7px 12px !important; font-size: 9px !important; }
+  .compare-card-body { padding: 10px 12px !important; font-size: 11px !important; line-height: 1.6 !important; }
+  .principle { margin: 10px 0 !important; }
+  .principle-item { padding: 10px 0 !important; }
+  .principle-text { font-size: 11px !important; line-height: 1.6 !important; }
+  .principle-num { font-size: 9px !important; }
+  .page-guide { gap: 1px !important; margin-top: 12px !important; }
+  .guide-item { padding: 12px 12px !important; }
+  .guide-title { font-size: 9px !important; margin-bottom: 4px !important; }
+  .guide-desc { font-size: 10px !important; line-height: 1.6 !important; }
+}
+</style>
 </head>
 <body>
-<h1>NOA CULTURE BOOK</h1>
-<p>このファイルの全文HTMLはローカルに存在しますが、この環境では直接アップロードできないため最小版をアップロードしました。</p>
-<p>元ファイルをアップロードする場合は、GitHubの「uploading an existing file」で添付ファイルをアップロードしてください。</p>
+
+<!-- ═══════════════════ COVER ═══════════════════ -->
+<div class="cover">
+ <div class="cover-hero">
+ <div class="cover-title">THE<br><span class="cover-title-accent">?!</span><br>BOOK</div>
+ <div class="cover-subtitle">NOA PLAYOUT CODE</div>
+ <div class="cover-tagline">
+ エムシー企画ノアは、情で守り合う「仲間」ではない。<br>
+ <strong>勝つために集まった、プロフェッショナルなチームである。</strong>
+ </div>
+ </div>
+</div>
+
+<!-- ═══════════════════ 0. はじめに ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 0 —</div>
+ <div class="section-title">はじめに</div>
+ <div class="section-en">INTRODUCTION</div>
+
+ <p class="body-text">
+ ノアは「人の想い」を扱う仕事です。<br>葬儀社が相手で、正解がひとつではない場面が毎日あります。
+ </p>
+
+ <p class="body-text">
+ 
+ </p>
+
+ <div class="analogy">
+ <p>
+ ルール集ではありません。<br>
+ 地図です。<br><br>
+ 迷ったとき、意見が分かれたとき、<br>
+ 「ノアはこう考える」と立ち返れる場所です。
+ </p>
+ </div>
+
+ <p class="body-text">
+ 困ったとき、ここに戻ってください。
+ </p>
+</div>
+
+<!-- ═══════════════════ 1. MISSION ═══════════════════ -->
+<div class="section mv">
+ <div class="section-num">— 1 — MISSION</div>
+ <div class="mv-label">私たちの存在意義</div>
+ <div class="mv-phrase">葬儀屋さんの<br><span>コンシェルジュ</span></div>
+
+ <div class="analogy">
+ <p>
+ 「コンシェルジュ」を知っていますか？<br>
+ 高級ホテルにいる、どんな困りごとにも「任せてください」と答えてくれる人のことです。<br>
+ 「急にスーツが必要になった」でも、「子どもが熱を出した」でも、解決してしまう。<br><br>
+ ノアは、それを葬儀社向けにやります。
+ </p>
+ </div>
+
+ <p class="body-text">
+ 葬儀社の「難しい」を、<strong>「できます」に変え続ける。</strong><br>それがノアの存在理由です。
+ </p>
+
+ <div class="analogy">
+ <p>
+ サーフィンでは、同じ波は二度と来ない。一瞬を逃したら終わり。<br><br>板の速さが波より遅くても速くても、波には乗れない。<br>波と「同じ速さ」になったときだけ、乗れる。<br><br>仕事も同じ。チャンスは一度きり。<br>お客様が求めるものを、ぴったり届ける。それがコンシェルジュの仕事。
+ </p>
+ </div>
+</div>
+
+<!-- ═══════════════════ 2. VISION ═══════════════════ -->
+<div class="section mv">
+ <div class="section-num">— 2 — VISION</div>
+ <div class="mv-label">私たちが目指す未来</div>
+ <div class="mv-phrase">日本全国の遺影写真を<br><span>つくる会社</span></div>
+
+ <p class="body-text">
+ 遺影写真は、その人の人生最後の「顔」。<br>ご家族が何十年も見続ける、特別な一枚。
+ </p>
+
+ <div class="big-quote">
+ 北海道の小さな葬儀社も、<br>
+ 沖縄の離島の葬儀社も、<br>
+ 「この人らしい」と心から思える遺影写真を届ける。
+ </div>
+
+ <p class="body-text">
+ 地域や規模で差をつけない。それがノアの描く未来です。
+ </p>
+</div>
+
+<!-- ═══════════════════ 10. VALUE① ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 3 —</div>
+ <div class="value-badge">VALUE 01</div>
+ <div class="section-title">何事も最高で、最速で、爆速で</div>
+ <div class="section-en">QUALITY × SPEED, ALWAYS BOTH</div>
+
+ <div class="analogy">
+ <p>
+ ‍ 料理人で考えてください。<br>
+ 10分で出てきたけど不味い → プロじゃない<br>
+ 美味しいけど1時間かかった → プロじゃない<br><br>
+ プロは「早くて、美味しい」を両立させます。
+ </p>
+ </div>
+
+ <ul class="check-list">
+ <li class="bad">早いけど雑　→　プロではない</li>
+ <li class="bad">丁寧だけど遅い　→　プロではない</li>
+ <li>早くて、質が高い　→　これがノアの基準</li>
+ </ul>
+
+ <p class="body-text">
+ 「うちの基準はこれだ」と、<br>
+ <strong>自分から引き上げ続けること。</strong>
+ </p>
+</div>
+
+<!-- ═══════════════════ 11. VALUE② ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 4 —</div>
+ <div class="value-badge">VALUE 02</div>
+ <div class="section-title">明日も会いたくなる人間でいる</div>
+ <div class="section-en">BE THE PERSON PEOPLE CHOOSE AGAIN</div>
+
+ <p class="body-text">
+ お客様が次もノアに頼む理由は何でしょう？<br>
+ 技術や価格だけじゃありません。<br>
+ <strong>「あの人と仕事がしたい」と思われるかどうか。</strong>
+ </p>
+
+ <div class="analogy">
+ <p>
+ 誰も「やれ」とは言いません。<br>
+ でも、やらなければ選ばれないという事実があります。
+ </p>
+ </div>
+
+ <ul class="check-list">
+ <li>挨拶ができる</li>
+ <li>ありがとうが言える</li>
+ <li>謙虚でいられる</li>
+ <li>自分がポジティブでいられる</li>
+ <li>周りにいい空気を作れる</li>
+ </ul>
+
+ <p class="body-text">
+ これは「いい人を演じること」じゃない。<br>
+ プロとして、選ばれ続けるための姿勢です。
+ </p>
+</div>
+
+<!-- ═══════════════════ 12. VALUE③ ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 5 —</div>
+ <div class="value-badge">VALUE 03</div>
+ <div class="section-title">?! を大切にする</div>
+ <div class="section-en">EMBRACE QUESTIONS & AWARENESS</div>
+
+ <div class="analogy">
+ <p>
+ 工場のラインで「このネジ、いつもと音が違うな」と気づいた人がいたとします。<br>
+ 「まあいいか」とスルーしたら、後で大きな事故になるかもしれない。<br>
+ ちゃんと止めて確認したら、重大なミスを防げるかもしれない。
+ </p>
+ </div>
+
+ <div class="big-quote">
+ 小さな「?!」が、<br>
+ 失敗を防ぎ、改善を生み、<br>
+ 新しい常識をつくる。
+ </div>
+
+ <p class="body-text">
+ 「本当にこれでいいのか？」と考えることをやめない。<br>
+ 疑問と気づきを、仲間にも言える組織でいること。<br>
+ <strong>それが、ノアが成長し続ける源泉です。</strong>
+ </p>
+</div>
+
+<!-- ═══════════════════ 3. 組織像 ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 6 —</div>
+ <div class="section-title">どんなチームを目指すか</div>
+ <div class="section-en">WHAT KIND OF TEAM WE ARE</div>
+
+ <div class="analogy">
+ <p>
+ 仲がいいチームと、勝ちにいくチームは違う。<br>仲がいいのは大切。でも「一緒に戦えるか」がもっと大事。
+ </p>
+ </div>
+
+ <div class="compare">
+ <div class="compare-card bad">
+ <div class="compare-card-label">「いい人」</div>
+ <div class="compare-card-body">感じがいい<br>怒らない<br>優しい</div>
+ </div>
+ <div class="compare-card good">
+ <div class="compare-card-label">「信頼できる人」</div>
+ <div class="compare-card-body">言ったことをやる<br>判断を説明できる<br>チームのために動ける</div>
+ </div>
+ </div>
+
+ <p class="body-text">
+ ノアが目指すのは、<strong>「信頼されるプロの集団」</strong>。<br>言われなくても動ける。判断を説明できる。チームを最優先できる。
+ </p>
+</div>
+
+<!-- ═══════════════════ 4. 自由と責任 ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 7 —</div>
+ <div class="section-title">自由と責任について</div>
+ <div class="section-en">FREEDOM & RESPONSIBILITY</div>
+
+ <div class="big-quote">
+ 「やり方はあなたに任せる。<br>
+ その代わり、責任を持て。」
+ </div>
+
+ <div class="analogy">
+ <p>
+ ボクシングのリングに上がったら、トレーナーは出てこられない。<br>どう動くかは全部自分次第。負けても「トレーナーのせい」とは言えない。<br><br>でも、勝った喜びも全部自分のもの。送り出すのは、最大の信頼。
+ </p>
+ </div>
+
+ <p class="body-text">
+ <strong>自由は、信頼とセット。</strong><br>「任せてもらえる」＝「信頼している」というメッセージ。それに応えるのがプロ。
+ </p>
+</div>
+
+<!-- ═══════════════════ 5. 成果 ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 8 —</div>
+ <div class="section-title">成果に対する考え方</div>
+ <div class="section-en">HOW WE EVALUATE</div>
+
+ <div class="analogy">
+ <p>
+ どれだけ頑張っても、点数が低ければ評価されない。<br>努力は尊重するが、評価するのは結果と貢献だけ。
+ </p>
+ </div>
+
+ <div class="compare">
+ <div class="compare-card bad">
+ <div class="compare-card-label">評価しないもの</div>
+ <div class="compare-card-body">忙しかった<br>一生懸命やった<br>ずっと席にいた</div>
+ </div>
+ <div class="compare-card good">
+ <div class="compare-card-label">評価するもの</div>
+ <div class="compare-card-body">お客様に価値を届けた<br>チームに貢献した<br>自分の役割を果たした</div>
+ </div>
+ </div>
+
+ <p class="body-text">
+ 努力は、尊重します。<br>
+ でも<strong>給料や立場は、出した結果とチームへの貢献で決まります。</strong>
+ </p>
+</div>
+
+<!-- ═══════════════════ 6. ミス ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 9 —</div>
+ <div class="section-title">ミスする仕組みを作らない</div>
+ <div class="section-en">DESIGN OUT MISTAKES</div>
+
+ <div class="analogy">
+ <p>
+ コンビニのレジで何度もお釣りを間違える店員がいたとして。<br>「あの人が不注意」で終わらせない。<br>「なぜ間違いが起きやすい仕組みなのか？」を考える。
+ </p>
+ </div>
+
+ <div class="big-quote">
+ ミスは個人のせいではなく、<br>
+ 仕組みの不備から生まれる。
+ </div>
+
+ <p class="body-text">
+ ノアがミスを見たとき、最初に問う：<strong>「次は起きない形になっているか？」</strong>
+ </p>
+
+ <ul class="check-list">
+ <li>チェックが必要なら、仕組みにする</li>
+ <li>判断が迷うなら、基準を言語化する</li>
+ <li>「慣れた人なら大丈夫」は、仕組みとは言わない</li>
+ <li>ミスは隠さない。個人で抱え込まない。仕組みに戻す</li>
+ </ul>
+
+ <p class="body-text">
+ ミスは責めるのではなく、共有して仕組みに変える。
+ </p>
+</div>
+
+<!-- ═══════════════════ 7. KEEPER TEST ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 10 —</div>
+ <div class="section-title">Keeper Test</div>
+ <div class="section-en">来期も、この人と一緒に働きたいか？</div>
+
+ <p class="body-text">
+ 「Keeper＝残ってほしい人」。ノアでは定期的にこう問う。<br><strong>「この人と、来期も一緒に働きたいか？」</strong>
+ </p>
+
+ <ul class="check-list">
+ <li> 成果を出しているか？</li>
+ <li> 周りから信頼されているか？</li>
+ <li> チームの空気と結果を良くしているか？</li>
+ </ul>
+
+ <p class="body-text">
+ <strong>「なんとなく」ではなく、理由を言えること。</strong>それがノアの評価基準。
+ </p>
+</div>
+
+<!-- ═══════════════════ 8. マネジメント ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 11 —</div>
+ <div class="section-title">マネジメントの考え方</div>
+ <div class="section-en">MANAGEMENT PHILOSOPHY</div>
+
+ <div class="analogy">
+ <p>
+ サッカーの監督は試合中にピッチへ入らない。<br>選手が自分で動けるよう「なぜか」「何のためか」を伝えるのが仕事。
+ </p>
+ </div>
+
+ <div class="principle">
+ <div class="principle-item">
+ <div class="principle-num">01</div>
+ <div class="principle-text"><strong>目的を共有する</strong>——なんのためにやるか</div>
+ </div>
+ <div class="principle-item">
+ <div class="principle-num">02</div>
+ <div class="principle-text"><strong>背景を共有する</strong>——なぜ今これをやるか</div>
+ </div>
+ <div class="principle-item">
+ <div class="principle-num">03</div>
+ <div class="principle-text"><strong>判断基準を共有する</strong>——迷ったときどう考えるか</div>
+ </div>
+ </div>
+
+ <p class="body-text">
+ 判断は現場に任せる。結果は一緒に引き受ける。<strong>責任は個人に押し付けない。</strong>
+ </p>
+</div>
+
+<!-- ═══════════════════ 9. ルール ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 12 —</div>
+ <div class="section-title">ルールとの向き合い方</div>
+ <div class="section-en">RULES AS TOOLS, NOT CAGES</div>
+
+ <div class="analogy">
+ <p>
+ 「赤信号は止まれ」というルールがあります。<br>
+ でも救急車が緊急搬送中に赤信号で止まったら？<br><br>
+ ルールの目的は「安全に走ること」。<br>
+ ルールは手段であって、目的ではありません。
+ </p>
+ </div>
+
+ <div class="big-quote">
+ 迷ったときの問いは、一つ。<br>
+ 「それは、ノアにとって最善か？」
+ </div>
+
+ <p class="body-text">
+ ルールが判断を止めていないか、常に疑う。
+ </p>
+</div>
+
+<!-- ═══════════════════ 13. フィードバック ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 13 —</div>
+ <div class="section-title">フィードバック文化</div>
+ <div class="section-en">HONEST, RESPECTFUL DIALOGUE</div>
+
+ <div class="analogy">
+ <p>
+ 友達に「その服、似合ってないよ」と伝えるとき、<br>
+ 「お前のセンス最悪だな」→ 攻撃<br>
+ 「その色より、こっちのほうが絶対似合うと思う」→ フィードバック<br><br>
+ 事実を、敬意を持って伝えることが大事です。
+ </p>
+ </div>
+
+ <ul class="check-list">
+ <li>人ではなく、行動を見る</li>
+ <li>感情ではなく、事実を伝える</li>
+ <li>攻撃ではなく、改善を目的にする</li>
+ </ul>
+
+ <div class="big-quote">
+ 言いにくいことほど、<br>
+ 正面から、誠実に。
+ </div>
+</div>
+
+<!-- ═══════════════════ 14. 評価と成長 ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 14 —</div>
+ <div class="section-title">評価と成長</div>
+ <div class="section-en">GROWTH THROUGH ACTION & REFLECTION</div>
+
+ <p class="body-text">
+ 年功序列（長くいるだけで偉くなる仕組み）ではない。一度の失敗で終わりにもしない。
+ </p>
+
+ <div class="analogy">
+ <p>
+ 挑戦 振り返り 改善 また挑戦<br><br>
+ このサイクルを回せる人が、次の役割と報酬を手にします。
+ </p>
+ </div>
+
+ <p class="body-text">
+ 同じ失敗を繰り返すことは評価しません。<br>
+ でも、やってみて・考えて・変えていく人を、<br>
+ <strong>ノアは正しく評価します。</strong>
+ </p>
+</div>
+
+<!-- ═══════════════════ 15. 大切にしないこと ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 15 —</div>
+ <div class="section-title">私たちが大切にしないこと</div>
+ <div class="section-en">WHAT WE LEAVE BEHIND</div>
+
+ <p class="body-text">
+ ノアが「いらない」と決めたもの。
+ </p>
+
+ <ul class="check-list">
+ <li class="bad"> 指示待ち——「言われてないからやらなかった」</li>
+ <li class="bad"> 責任転嫁——「あの人がそう言ったから」</li>
+ <li class="bad"> 空気を読むだけの行動——「みんながそうしてるから」</li>
+ <li class="bad"> 無難さ優先——「失敗しないようにしておこう」</li>
+ <li class="bad"> 本音を言わない調和——「言わないほうが丸く収まるから」</li>
+ </ul>
+
+ <div class="big-quote">
+ 仲良しごっこより、前に進むことを選ぶ。
+ </div>
+</div>
+
+<!-- ═══════════════════ 16. 使い方 ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 16 —</div>
+ <div class="section-title">このカルチャーブックの使い方</div>
+ <div class="section-en">HOW TO USE THIS BOOK</div>
+
+ <div style="margin-top: 20px;">
+ <div class="page-guide">
+ <div class="guide-item">
+ <div class="guide-title">採用のとき</div>
+ <div class="guide-desc">「この人は、ノアの価値観に合っているか？」の判断基準として使う</div>
+ </div>
+ <div class="guide-item">
+ <div class="guide-title">1on1・評価面談</div>
+ <div class="guide-desc">共通の言葉として使い、「ノアらしいか？」を一緒に確認する</div>
+ </div>
+ <div class="guide-item">
+ <div class="guide-title">判断に迷ったとき</div>
+ <div class="guide-desc">原点に戻る地図として使う</div>
+ </div>
+ <div class="guide-item">
+ <div class="guide-title">チームに伝えたいとき</div>
+ <div class="guide-desc">「ノアらしさ」を新しい仲間に伝える教材として使う</div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- ═══════════════════ 17. 最後に ═══════════════════ -->
+<div class="section">
+ <div class="section-num">— 17 —</div>
+ <div class="section-title">最後に</div>
+ <div class="section-en">CLOSING</div>
+
+ <div class="big-quote">
+ このカルチャーブックは、<br>
+ 完成していません。
+ </div>
+
+ <p class="body-text">
+ ノアで働く一人ひとりの行動によって、<br>
+ これからも更新され続けるものです。<br><br>
+ あなたの仕事が、このブックを育てます。
+ </p>
+</div>
+
+<!-- ═══════════════════ BACK COVER ═══════════════════ -->
+<div class="back-cover">
+ <div class="back-cover-main">笑いは0円で作れる。</div>
+ <div class="back-cover-sub">― NOA PLAYOUT CODE ―</div>
+</div>
+
+
+
 </body>
 </html>
